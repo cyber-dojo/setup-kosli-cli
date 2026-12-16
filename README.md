@@ -21,27 +21,9 @@ jobs:
       ...
 ```
 
-With the input `kosli_service_account` it also supplies the job's Kosli
-credentials, so the job needs no Kosli secret. It exchanges the job's GitHub
-identity token for a five-minute Kosli token, one per host in `KOSLI_HOST`,
-and exports it as `KOSLI_API_TOKEN` to the job's later steps. The service
-account needs a trust rule admitting the job on every host, and the job needs
-`id-token: write`. No `env:` block may set `KOSLI_API_TOKEN`, since one could
-hide the exported token.
-
-```yml
-jobs:
-  unit-tests:
-    runs-on: ubuntu-latest
-    permissions:
-      id-token: write
-      contents: read
-    steps:
-      ...
-      - uses: cyber-dojo/setup-kosli-cli@main
-        with:
-          kosli_service_account: ci-reporter
-```
+It only installs the CLI. A job's Kosli credentials come from
+`cyber-dojo/kosli-credentials`, in the step straight before the job's Kosli
+steps, so the five-minute token is fresh when used.
 
 `make test` runs the tests in `tests/`, which read `action.yml` with `yq`
 (on your PATH, or the image `test.env` pins, run in docker).
